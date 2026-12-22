@@ -229,7 +229,7 @@ Each of the five ECOs tells a small story:
 
 ## Running it locally
 
-Requires Postgres 14+ and Python 3.11+ (or Docker; see below).
+Requires Postgres 14+ and Python 3.11+.
 
 ```bash
 cp .env.example .env              # edit PG connection settings if needed
@@ -257,9 +257,6 @@ curl -s -X POST localhost:8000/jobs/nightly -H "X-API-Key: dev-tracker-key" | jq
 
 The services document themselves at `localhost:8001/docs` (PLM) and `localhost:8000/docs`
 (tracker).
-
-`docker compose up` runs Postgres (on port 55432), both services and the setup and seed steps
-together. Every `up` starts from fresh data.
 
 ## Running it with Retool
 
