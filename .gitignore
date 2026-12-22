@@ -1,0 +1,42 @@
+# Secrets and machine-specific settings
+.env
+.neon
+.npmrc
+.pnpmfile.cjs
+
+# Installed packages and caches
+.venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+.DS_Store
+
+# Files the Retool CLI generates in its checkout. `retool pull` brings them back.
+# retool/app is also a git checkout of its own; its private ignore list does not apply here.
+/retool/app/.plans/
+/retool/app/.retool/
+/retool/app/.retool-cli-trash/
+/retool/app/org-skills
+/retool/app/retool_skills/
+/retool/app/logs/
+/retool/app/build/
+/retool/app/dist/
+/retool/app/backend/dist/
+/retool/app/backend/resources/
+/retool/app/backend/user.d.ts
+/retool/app/frontend/build/
+/retool/app/frontend/dist/
+/retool/app/frontend/hooks/
+/retool/app/frontend/lib/
+/retool/app/frontend/queries/
+/retool/app/frontend/components/RetoolAuthGate.tsx
+/retool/app/frontend/darkMode.ts
+/retool/app/frontend/index.html
+/retool/app/frontend/index.tsx
+/retool/app/frontend/inspectorOverlay.ts
+/retool/app/frontend/postcss.config.ts
+/retool/app/frontend/publishedPerfBootstrap.ts
+/retool/app/frontend/tailwind.config.ts
+/retool/app/frontend/tailwind.css
+/retool/app/frontend/tsconfig.json
+/retool/app/frontend/vite-env.d.ts

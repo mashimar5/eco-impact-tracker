@@ -1,0 +1,59 @@
+# The whole stack: Postgres, the PLM service, the tracker service, and one-shot setup + seed steps.
+# `docker compose up` gives a fresh demo every time: setup drops and reloads both databases.
+# Local-sandbox passwords only.
+
+x-env: &env
+  ADMIN_DATABASE_URL: postgresql://postgres:postgres@postgres:5432/postgres
+  PLM_DATABASE_URL: postgresql://eco_plm:plm-dev-password@postgres:5432/plm
+  ERP_DATABASE_URL: postgresql://eco_tracker:tracker-dev-password@postgres:5432/erp
+  PLM_API_URL: http://plm:8001
+  PLM_API_KEY: dev-plm-key
+  TRACKER_API_KEY: dev-tracker-key
+  ECO_PLM_PASSWORD: plm-dev-password
+  ECO_TRACKER_PASSWORD: tracker-dev-password
+  ECO_RETOOL_PASSWORD: retool-dev-password
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports: ["55432:5432"]          # off the default port, so it can sit beside a local Postgres
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      retries: 30
+
+  setup:
+    build: .
+    command: sh -c "python -m scripts.bootstrap_db && python -m scripts.generate_data"
+    environment: *env
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  plm:
+    build: .
+    command: uvicorn plm_service.main:app --host 0.0.0.0 --port 8001
+    environment: *env
+    ports: ["8001:8001"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 2s
+      retries: 30
+
+  tracker:
+    build: .
+    command: uvicorn tracker.api:app --host 0.0.0.0 --port 8000
+    environment: *env
+    ports: ["8000:8000"]
+    depends_on:
+      plm: { condition: service_healthy }
+
+  seed:
+    build: .
+    command: python -m scripts.seed_demo
+    environment: *env
+    depends_on:
+      plm: { condition: service_healthy }
